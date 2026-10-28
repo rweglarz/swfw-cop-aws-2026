@@ -1,0 +1,138 @@
+data "aws_networkmanager_core_network_policy_document" "this" {
+  core_network_configuration {
+    vpn_ecmp_support = true
+    asn_ranges       = ["64515-64520"]
+
+    edge_locations {
+      location = var.region1
+      asn      = 64515
+    }
+    edge_locations {
+      location = var.region2
+      asn      = 64516
+    }
+  }
+
+  segments {
+    name                          = "prod"
+    require_attachment_acceptance = false
+    isolate_attachments           = false
+  }
+  segments {
+    name                          = "dev"
+    require_attachment_acceptance = false
+    isolate_attachments           = false
+  }
+  segments {
+    name                          = "other"
+    require_attachment_acceptance = false
+    isolate_attachments           = true
+  }
+  segments {
+    name                          = "connectivity"
+    require_attachment_acceptance = false
+  }
+  segments {
+    name                          = "shared"
+    require_attachment_acceptance = false
+    isolate_attachments           = false
+  }
+
+  network_function_groups {
+    name                          = "security"
+    require_attachment_acceptance = false
+  }
+
+
+  attachment_policies {
+    rule_number     = 1
+    condition_logic = "or"
+    conditions {
+      type     = "tag-value"
+      operator = "equals"
+      key      = "segment"
+      value    = "security"
+    }
+    action {
+      add_to_network_function_group = "security"
+    }
+  }
+
+  attachment_policies {
+    rule_number     = 2
+    condition_logic = "or"
+    conditions {
+      type     = "tag-value"
+      operator = "equals"
+      key      = "segment"
+      value    = "connectivity"
+    }
+    action {
+      association_method = "constant"
+      segment            = "connectivity"
+    }
+  }
+
+  attachment_policies {
+    rule_number = 100
+    conditions {
+      type = "tag-exists"
+      key  = "segment"
+    }
+    action {
+      association_method = "tag"
+      tag_value_of_key   = "segment"
+    }
+  }
+
+  attachment_policies {
+    rule_number     = 900
+    condition_logic = "or"
+    conditions {
+      type = "any"
+    }
+    action {
+      association_method = "constant"
+      segment            = "other"
+    }
+  }
+
+  segment_actions {
+    action  = "send-via"
+    segment = "dev"
+    mode    = "single-hop"
+    when_sent_to {
+      segments = [
+        "connectivity",
+        "other",
+        "prod",
+      ]
+    }
+    via {
+      network_function_groups = ["security"]
+    }
+  }
+
+  segment_actions {
+    action  = "send-via"
+    segment = "prod"
+    mode    = "single-hop"
+    when_sent_to {
+      segments = [
+        "connectivity",
+        "other",
+        "dev",
+      ]
+    }
+    via {
+      network_function_groups = ["security"]
+    }
+  }
+
+  segment_actions {
+    action     = "share"
+    mode       = "attachment-route"
+    segment    = "shared"
+    share_with = ["prod", "dev"]
+  }
+}
