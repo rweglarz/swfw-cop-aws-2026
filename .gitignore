@@ -1,0 +1,8 @@
+.terraform*
+terraform.tfstate*
+settings.json
+mgmt-ips.auto.tfvars
+terraform.tfvars
+**/p1
+**/.base.*
+**/.venv
