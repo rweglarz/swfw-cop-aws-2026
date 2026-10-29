@@ -1,15 +1,18 @@
 provider "aws" {
-  region = var.region1
+  region  = var.region1
+  profile = var.aws_profile
 }
 
 provider "aws" {
-  alias  = "region1"
-  region = var.region1
+  alias   = "region1"
+  region  = var.region1
+  profile = var.aws_profile
 }
 
 provider "aws" {
-  alias  = "region2"
-  region = var.region2
+  alias   = "region2"
+  region  = var.region2
+  profile = var.aws_profile
 }
 
 terraform {

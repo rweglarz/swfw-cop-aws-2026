@@ -2,6 +2,11 @@ variable "name" {
   default = "cwanl"
 }
 
+variable "aws_profile" {
+  description = "aws cli config profile"
+  default     = null
+}
+
 variable "region1" {
   default = "eu-west-1"
 }
