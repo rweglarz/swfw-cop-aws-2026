@@ -28,3 +28,35 @@ variable "mgmt_ips" {
   description = "List of IPs allowed for external access"
   type        = list(map(string))
 }
+
+variable "fw_version" {
+  default = "12.1.9"
+}
+
+variable "fw_instance_type" {
+  default = "m5.xlarge"
+}
+
+variable "bootstrap_options" {
+  description = "VM-Series user-data bootstrap options, no dgname as this gets created via tf"
+  type        = map(string)
+  # default = {
+  #   type               = "dhcp-client"
+  #   authcodes          = "Dxxxxxxx"
+  #   plugin-op-commands = "aws-gwlb-inspect:enable,advance-routing:enable,set-cores:2"
+  #   panorama-server    = "cloud"
+  #   mgmt-interface-swap                   = "enable"
+  #   vm-series-auto-registration-pin-id    = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+  #   vm-series-auto-registration-pin-value = "ffffffffffffffffffffffffffffffff"
+  # }
+}
+
+variable "scm_auth_file" {
+  description = "Strata Cloud Manager service account credentials file path"
+  default     = null
+}
+
+variable "scm_parent_folder" {
+  description = "parent folder for the folders deployed here, must exist"
+  default     = "ngfw-shared"
+}

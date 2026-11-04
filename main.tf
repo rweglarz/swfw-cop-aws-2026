@@ -15,12 +15,20 @@ provider "aws" {
   profile = var.aws_profile
 }
 
+provider "scm" {
+  auth_file = var.scm_auth_file
+}
+
 terraform {
   required_version = ">= 1.8"
   required_providers {
     aws = {
       source  = "hashicorp/aws"
       version = "~>6.70"
+    }
+    scm = {
+      source  = "PaloAltoNetworks/scm"
+      version = "~>1.0"
     }
   }
 }

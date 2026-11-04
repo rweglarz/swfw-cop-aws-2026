@@ -29,6 +29,11 @@ data "aws_networkmanager_core_network_policy_document" "this" {
     isolate_attachments           = true
   }
   segments {
+    name                          = "mgmt"
+    require_attachment_acceptance = false
+    isolate_attachments           = false
+  }
+  segments {
     name                          = "connectivity"
     require_attachment_acceptance = false
   }
@@ -50,7 +55,7 @@ data "aws_networkmanager_core_network_policy_document" "this" {
     conditions {
       type     = "tag-value"
       operator = "equals"
-      key      = "segment"
+      key      = "nfg"
       value    = "security"
     }
     action {
@@ -99,11 +104,12 @@ data "aws_networkmanager_core_network_policy_document" "this" {
 
   segment_actions {
     action  = "send-via"
-    segment = "dev"
+    segment = "connectivity"
     mode    = "single-hop"
     when_sent_to {
       segments = [
-        "connectivity",
+        "dev",
+        "mgmt",
         "other",
         "prod",
       ]
@@ -114,25 +120,21 @@ data "aws_networkmanager_core_network_policy_document" "this" {
   }
 
   segment_actions {
-    action  = "send-via"
-    segment = "prod"
-    mode    = "single-hop"
-    when_sent_to {
-      segments = [
-        "connectivity",
-        "other",
-        "dev",
-      ]
-    }
-    via {
-      network_function_groups = ["security"]
-    }
+    action  = "share"
+    mode    = "attachment-route"
+    segment = "shared"
+    share_with = [
+      "prod",
+      "dev",
+      "mgmt",
+    ]
   }
 
   segment_actions {
-    action     = "share"
-    mode       = "attachment-route"
-    segment    = "shared"
-    share_with = ["prod", "dev"]
+    action  = "send-to"
+    segment = "mgmt"
+    via {
+      network_function_groups = ["security"]
+    }
   }
 }

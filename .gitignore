@@ -2,6 +2,7 @@
 terraform.tfstate*
 settings.json
 mgmt-ips.auto.tfvars
+scm_creds.json
 terraform.tfvars
 **/p1
 **/.base.*

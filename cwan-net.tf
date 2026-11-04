@@ -2,23 +2,24 @@ module "vpc_region1" {
   source    = "../modules/vpc"
   providers = { aws = aws.region1 }
 
-  for_each = local.vpcs.region1
+  for_each = local.cwan_vpcs["region1"]
 
   name = "${var.name}-${var.region1}-${each.key}"
 
-  cidr_block           = each.value.cidr
+  cidr_block           = cidrsubnet(var.cidr["region1"], 8, each.value.cidr_idx)
+  mgmt_ips             = each.value.vm == "jumphost" ? [for e in var.mgmt_ips : e.cidr] : []
   deploy_igw           = true
   enable_dns_hostnames = true
 
-  routing_scenario = try(each.value.routing_scenario, 6)
+  routing_scenario = each.key=="mgmt" ? null : 6
 
   connect_cwan     = true
   core_network_id  = aws_networkmanager_core_network_policy_attachment.this.core_network_id
   core_network_arn = aws_networkmanager_core_network.this.arn
 
   subnets = {
-    "corea-a" : { "idx" : 0, "zone" : data.aws_availability_zones.region1.names[0] },
-    "workload-a" : { "idx" : 1, "zone" : data.aws_availability_zones.region1.names[0] },
+    "corea-a" : { "idx" : 0, "zone" : local.azs["region1"][0] },
+    "workload-a" : { "idx" : 1, "zone" : local.azs["region1"][0] },
   }
 
 
@@ -27,15 +28,9 @@ module "vpc_region1" {
   }
 }
 
-# resource "aws_route" "region1_cwan" {
-#   provider = aws.region1
-#   for_each = local.vpcs.region1
+resource "aws_route_table_association" "region1_mgmt" {
+  provider = aws.region1
 
-#   route_table_id         = module.vpc_region1[each.key].vpc.main_route_table_id
-#   destination_cidr_block = "10.0.0.0/8"
-#   core_network_arn       = aws_networkmanager_core_network.this.arn
-
-#   depends_on = [
-#     module.vpc_region1
-#   ]
-# }
+  subnet_id      = module.vpc_region1["mgmt"].subnets["workload-a"].id
+  route_table_id = module.vpc_region1["mgmt"].route_tables.dg_cwan_mgmt_igw
+}

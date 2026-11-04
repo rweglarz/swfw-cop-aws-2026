@@ -1,26 +1,66 @@
 locals {
+  azs = {
+    region1 = slice(data.aws_availability_zones.region1.names, 0, 2)
+  }
   vpcs = {
     region1 = {
-      dev16 = {
-        cidr    = cidrsubnet(var.cidr["region1"], 8, 6)
-        segment = "dev"
-      }
-      dev17 = {
-        cidr    = cidrsubnet(var.cidr["region1"], 8, 7)
-        segment = "dev"
-      }
       prod11 = {
-        cidr    = cidrsubnet(var.cidr["region1"], 8, 1)
-        segment = "prod"
+        cidr_idx = 1
+        segment  = "prod"
       }
       prod12 = {
-        cidr    = cidrsubnet(var.cidr["region1"], 8, 2)
-        segment = "prod"
+        cidr_idx = 2
+        segment  = "prod"
       }
+      dev16 = {
+        cidr_idx = 6
+        segment  = "dev"
+      }
+      dev17 = {
+        cidr_idx = 7
+        segment  = "dev"
+      }
+    }
+  }
+  infra_vpcs = {
+    region1 = {
       shared = {
-        cidr    = cidrsubnet(var.cidr["region1"], 8, 250)
-        segment = "shared"
+        cidr_idx = 250
+        segment  = "shared"
+        vm       = null
       }
+      fw = {
+        cidr_idx = 251
+        segment  = "mgmt"
+      }
+      mgmt = {
+        cidr_idx = 252
+        segment  = "mgmt"
+        vm       = "jumphost"
+      }
+      conn = {
+        cidr_idx = 254
+        segment  = "connectivity"
+      }
+      sec = {
+        cidr_idx = 255
+        nfg      = "security"
+      }
+    }
+  }
+  # vm: "test" (default) - private test vm, "jumphost" - public ip, null - no vm
+  cwan_vpcs = {
+    region1 = {
+      for k, v in merge(
+        local.vpcs.region1,
+        { for k, v in local.infra_vpcs.region1 : k => v if contains(["mgmt", "shared"], k) },
+      ) : k => merge({ vm = "test" }, v)
+    }
+  }
+  fws = {
+    region1 = {
+      fw1 = "a"
+      fw2 = "b"
     }
   }
 }
