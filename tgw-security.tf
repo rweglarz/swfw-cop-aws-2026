@@ -1,5 +1,5 @@
 module "vpc_tgw_sec" {
-  source    = "github.com/rweglarz/c-aws//modules/vpc?ref=v1.3.0"
+  source    = "github.com/rweglarz/c-aws//modules/vpc?ref=v1.3.1"
   providers = { aws = aws.region1 }
 
   name = "${var.name}-tgw-sec"

@@ -1,5 +1,5 @@
 module "vpc_sec_region1" {
-  source    = "github.com/rweglarz/c-aws//modules/vpc?ref=v1.3.0"
+  source    = "github.com/rweglarz/c-aws//modules/vpc?ref=v1.3.1"
   providers = { aws = aws.region1 }
 
   name = "${var.name}-${var.region1}-sec"
@@ -31,7 +31,7 @@ module "vpc_sec_region1" {
 }
 
 module "vpc_fw_region1" {
-  source    = "github.com/rweglarz/c-aws//modules/vpc?ref=v1.3.0"
+  source    = "github.com/rweglarz/c-aws//modules/vpc?ref=v1.3.1"
   providers = { aws = aws.region1 }
 
   name = "${var.name}-${var.region1}-fw"
