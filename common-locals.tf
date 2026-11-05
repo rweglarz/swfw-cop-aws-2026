@@ -57,6 +57,31 @@ locals {
       ) : k => merge({ vm = "test" }, v)
     }
   }
+  tgw_vpcs = {
+    app1 = {
+      cidr_idx = 1
+    }
+    app2 = {
+      cidr_idx = 2
+    }
+  }
+  tgw_infra_vpcs = {
+    shared = {
+      cidr_idx = 250
+      vm       = null
+      tgw_rt   = "shared"
+    }
+    sec = {
+      cidr_idx = 255
+    }
+  }
+  # tgw_rt: "spoke" (default) - inspected spoke, "shared" - talks directly to spokes
+  tgw_spoke_vpcs = {
+    for k, v in merge(
+      local.tgw_vpcs,
+      { for k, v in local.tgw_infra_vpcs : k => v if contains(["shared"], k) },
+    ) : k => merge({ vm = "test", tgw_rt = "spoke" }, v)
+  }
   fws = {
     region1 = {
       fw1 = "a"

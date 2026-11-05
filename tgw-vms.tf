@@ -1,0 +1,26 @@
+module "vms_tgw" {
+  source    = "../modules/linux"
+  providers = { aws = aws.region1 }
+
+  # one vm per workload subnet (az), key: <vpc>-<az suffix>, e.g. app1-a
+  for_each = merge([
+    for k, v in local.tgw_spoke_vpcs : {
+      for az in ["a", "b"] : "${k}-${az}" => { vpc = k, subnet = "workload-${az}" }
+    } if v.vm != null
+  ]...)
+
+  name = "${var.name}-tgw-${each.key}"
+
+  subnet_id  = module.vpc_tgw[each.value.vpc].subnets[each.value.subnet].id
+  private_ip = cidrhost(module.vpc_tgw[each.value.vpc].subnets[each.value.subnet].cidr_block, 5)
+
+  associate_public_ip = false
+
+  key_name             = aws_key_pair.region1.key_name
+  iam_instance_profile = aws_iam_instance_profile.ssm.name
+
+  vpc_security_group_ids = [
+    module.vpc_tgw[each.value.vpc].security_group_ids.private,
+    module.vpc_tgw[each.value.vpc].security_group_ids.outbound,
+  ]
+}

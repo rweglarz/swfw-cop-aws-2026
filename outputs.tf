@@ -19,3 +19,7 @@ output "jumphost" {
 #     }
 #   }
 # }
+
+output "vms_tgw" {
+  value = { for k, v in module.vms_tgw : k => v.id }
+}

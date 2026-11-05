@@ -11,7 +11,7 @@ module "vpc_region1" {
   deploy_igw           = true
   enable_dns_hostnames = true
 
-  routing_scenario = each.key=="mgmt" ? null : 6
+  routing_scenario = each.key == "mgmt" ? null : 6
 
   connect_cwan     = true
   core_network_id  = aws_networkmanager_core_network_policy_attachment.this.core_network_id

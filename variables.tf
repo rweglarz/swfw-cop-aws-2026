@@ -27,6 +27,16 @@ variable "cidr" {
 variable "mgmt_ips" {
   description = "List of IPs allowed for external access"
   type        = list(map(string))
+  # default = [
+  #   {
+  #     cidr        = "192.168.1.1/32"
+  #     description = "addr-a"
+  #   },
+  #   {
+  #     cidr        = "192.168.2.0/16"
+  #     description = "addr-b"
+  #   },
+  # ]
 }
 
 variable "fw_version" {
