@@ -13,6 +13,16 @@ resource "scm_folder" "region1_gwlb" {
   ]
 }
 
+resource "scm_folder" "region2_gwlb" {
+  name        = "${var.name}-${var.region2}-gwlb"
+  parent      = scm_folder.this.name
+  description = "${var.region2}-gwlb"
+
+  snippets = [
+    scm_snippet.gwlb.name,
+  ]
+}
+
 
 resource "scm_interface_management_profile" "gwlb_health_check" {
   snippet = scm_snippet.gwlb.name

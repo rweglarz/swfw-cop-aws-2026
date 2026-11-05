@@ -1,6 +1,7 @@
 locals {
   azs = {
     region1 = slice(data.aws_availability_zones.region1.names, 0, 2)
+    region2 = slice(data.aws_availability_zones.region2.names, 0, 2)
   }
   vpcs = {
     region1 = {
@@ -21,9 +22,43 @@ locals {
         segment  = "dev"
       }
     }
+    region2 = {
+      prod21 = {
+        cidr_idx = 1
+        segment  = "prod"
+      }
+      prod22 = {
+        cidr_idx = 2
+        segment  = "prod"
+      }
+    }
   }
   infra_vpcs = {
     region1 = {
+      shared = {
+        cidr_idx = 250
+        segment  = "shared"
+        vm       = null
+      }
+      fw = {
+        cidr_idx = 251
+        segment  = "mgmt"
+      }
+      mgmt = {
+        cidr_idx = 252
+        segment  = "mgmt"
+        vm       = "jumphost"
+      }
+      conn = {
+        cidr_idx = 254
+        segment  = "connectivity"
+      }
+      sec = {
+        cidr_idx = 255
+        nfg      = "security"
+      }
+    }
+    region2 = {
       shared = {
         cidr_idx = 250
         segment  = "shared"
@@ -56,6 +91,12 @@ locals {
         { for k, v in local.infra_vpcs.region1 : k => v if contains(["mgmt", "shared"], k) },
       ) : k => merge({ vm = "test" }, v)
     }
+    region2 = {
+      for k, v in merge(
+        local.vpcs.region2,
+        { for k, v in local.infra_vpcs.region2 : k => v if contains(["mgmt", "shared"], k) },
+      ) : k => merge({ vm = "test" }, v)
+    }
   }
   tgw_vpcs = {
     app1 = {
@@ -86,6 +127,9 @@ locals {
     region1 = {
       fw1 = "a"
       fw2 = "b"
+    }
+    region2 = {
+      fw1 = "a"
     }
   }
 }
