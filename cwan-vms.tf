@@ -1,5 +1,5 @@
 module "vms_region1" {
-  source    = "../modules/linux"
+  source    = "github.com/rweglarz/c-aws//modules/linux?ref=v1.3.0"
   providers = { aws = aws.region1 }
 
   for_each = {

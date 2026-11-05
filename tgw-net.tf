@@ -1,5 +1,5 @@
 module "vpc_tgw" {
-  source    = "../modules/vpc"
+  source    = "github.com/rweglarz/c-aws//modules/vpc?ref=v1.3.0"
   providers = { aws = aws.region1 }
 
   for_each = local.tgw_spoke_vpcs
