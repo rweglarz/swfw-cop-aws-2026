@@ -16,7 +16,7 @@ provider "aws" {
 }
 
 provider "scm" {
-  auth_file = var.scm_auth_file
+  auth_file = var.scm_auth_file != null ? pathexpand(var.scm_auth_file) : null
 }
 
 terraform {
@@ -25,6 +25,14 @@ terraform {
     aws = {
       source  = "hashicorp/aws"
       version = "~>6.70"
+    }
+    cloudinit = {
+      source  = "hashicorp/cloudinit"
+      version = "~>2.3"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = "~>3.6"
     }
     scm = {
       source  = "PaloAltoNetworks/scm"
