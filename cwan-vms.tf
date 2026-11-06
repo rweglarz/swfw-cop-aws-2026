@@ -1,5 +1,5 @@
 module "vms_region1" {
-  source    = "github.com/rweglarz/c-aws//modules/linux?ref=v1.3.0"
+  source    = "github.com/rweglarz/c-aws//modules/linux?ref=v1.3.2"
   providers = { aws = aws.region1 }
 
   for_each = {
@@ -26,7 +26,7 @@ module "vms_region1" {
 
 
 module "vms_region2" {
-  source    = "github.com/rweglarz/c-aws//modules/linux?ref=v1.3.0"
+  source    = "github.com/rweglarz/c-aws//modules/linux?ref=v1.3.2"
   providers = { aws = aws.region2 }
 
   for_each = {

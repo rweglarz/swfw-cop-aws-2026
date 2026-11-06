@@ -1,5 +1,5 @@
 module "vms_tgw" {
-  source    = "github.com/rweglarz/c-aws//modules/linux?ref=v1.3.0"
+  source    = "github.com/rweglarz/c-aws//modules/linux?ref=v1.3.2"
   providers = { aws = aws.region1 }
 
   # one vm per workload subnet (az), key: <vpc>-<az suffix>, e.g. app1-a
