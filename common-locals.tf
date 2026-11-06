@@ -132,4 +132,45 @@ locals {
       fw1 = "a"
     }
   }
+  regions = {
+    region1 = var.region1
+    region2 = var.region2
+  }
+  # last two digits = second octet of the cidr,
+  # prefix = role: 646xx aws (cloud wan, tgw)
+  #                650xx firewalls
+  #                651xx on-prem
+  asn = {
+    cwan = { # must be within cwan_asn_range
+      region1 = 64601
+      region2 = 64602
+    }
+    tgw = 64655
+    conn_fw = {
+      region1 = 65001
+      region2 = 65002
+    }
+    dc = 65109
+  }
+  cwan_asn_range = "64601-64609"
+  # connectivity vpc firewalls (vpn to on-prem dc)
+  #   vpn_idx - tunnel number towards the dc (tunnel /30 and xfrm if_id)
+  conn_fws = {
+    region1 = {
+      fw1 = {
+        az      = "a"
+        vpn_idx = 1
+      }
+      fw2 = {
+        az      = "b"
+        vpn_idx = 2
+      }
+    }
+    region2 = {
+      fw1 = {
+        az      = "a"
+        vpn_idx = 3
+      }
+    }
+  }
 }

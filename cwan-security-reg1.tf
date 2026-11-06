@@ -103,7 +103,11 @@ module "fw_region1" {
   iam_instance_profile = aws_iam_instance_profile.fw.name
 
   bootstrap_options = join("\n", [
-    for k, v in merge(var.bootstrap_options, { dgname = scm_folder.region1_gwlb.name }) : "${k}=${v}"
+    for k, v in merge(
+      var.bootstrap_options["common"],
+      var.bootstrap_options["gwlb"],
+      { dgname = scm_folder.region1_gwlb.name },
+    ) : "${k}=${v}"
   ])
 
   # mgmt-interface-swap: dataplane on device_index 0, mgmt on 1

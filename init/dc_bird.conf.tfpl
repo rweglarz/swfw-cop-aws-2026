@@ -1,0 +1,51 @@
+define LOCAL_AS = ${local_asn};
+define DC_NETS = [ ${join(", ", [for c in dc_nets : "${c}+"])} ];
+
+router id ${router_id};
+
+log "/var/log/bird/bird.log" all;
+debug protocols {events,states};
+
+protocol device {
+  scan time 10;
+}
+
+protocol direct {
+  interface "lo", "xfrm*";
+  ipv4;
+}
+
+protocol kernel {
+  merge paths yes;
+  scan time 15;
+  learn yes;
+  ipv4 {
+    export filter {
+      if source = RTS_DEVICE then reject;
+      accept;
+    };
+    import filter {
+      if (net ~ [10.0.0.0/8+, 172.16.0.0/12+, 192.168.0.0/16+] ) then accept;
+      reject;
+    };
+  };
+}
+
+%{ for t_name, v in tunnels ~}
+protocol bgp ${replace(t_name, "-", "_")} {
+  local as LOCAL_AS;
+  neighbor ${v.peer_bgp_ip} as ${v.peer_remote_asn};
+  multihop;
+  source address ${v.bgp_source_ip};
+  graceful restart on;
+  hold time 15;
+  ipv4 {
+    import all;
+    # only own prefixes, dc is not a transit between regions
+    export filter {
+      if (net ~ DC_NETS) then accept;
+      reject;
+    };
+  };
+}
+%{ endfor ~}

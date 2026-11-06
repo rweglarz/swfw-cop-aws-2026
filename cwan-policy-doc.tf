@@ -1,15 +1,18 @@
 data "aws_networkmanager_core_network_policy_document" "this" {
   core_network_configuration {
-    vpn_ecmp_support = true
-    asn_ranges       = ["64515-64520"]
+    vpn_ecmp_support   = true
+    asn_ranges         = [local.cwan_asn_range]
+    inside_cidr_blocks = [var.cidr["cwan"]]
 
     edge_locations {
-      location = var.region1
-      asn      = 64515
+      location           = var.region1
+      asn                = local.asn.cwan["region1"]
+      inside_cidr_blocks = [cidrsubnet(var.cidr["cwan"], 8, 1)]
     }
     edge_locations {
-      location = var.region2
-      asn      = 64516
+      location           = var.region2
+      asn                = local.asn.cwan["region2"]
+      inside_cidr_blocks = [cidrsubnet(var.cidr["cwan"], 8, 2)]
     }
   }
 

@@ -15,15 +15,15 @@ output "jumphost" {
 output "fws" {
   value = {
     "${var.region1}" = { for k, v in module.fw_region1 : k => {
-        id         = v.instance.id
-        mgmt       = v.interfaces["mgmt"].private_ip
-        public_ips = v.public_ips
+      id         = v.instance.id
+      mgmt       = v.interfaces["mgmt"].private_ip
+      public_ips = v.public_ips
       }
     }
     "${var.region2}" = { for k, v in module.fw_region2 : k => {
-        id         = v.instance.id
-        mgmt       = v.interfaces["mgmt"].private_ip
-        public_ips = v.public_ips
+      id         = v.instance.id
+      mgmt       = v.interfaces["mgmt"].private_ip
+      public_ips = v.public_ips
       }
     }
   }
@@ -31,4 +31,25 @@ output "fws" {
 
 output "vms_tgw" {
   value = { for k, v in module.vms_tgw : k => v.id }
+}
+
+output "conn_fws" {
+  value = {
+    for r, m in { (var.region1) = module.conn_fw_region1, (var.region2) = module.conn_fw_region2 } : r => {
+      for k, v in m : k => {
+        mgmt_public  = v.public_ips["mgmt"]
+        mgmt_private = v.interfaces["mgmt"].private_ip
+        vpn_public   = v.public_ips["public"]
+        private_ip   = v.interfaces["private"].private_ip
+      }
+    }
+  }
+}
+
+output "dc" {
+  value = {
+    public_ip  = aws_eip.dc.public_ip
+    private_ip = local.dc_ip
+    tunnels    = { for k, v in local.dc_tunnels : k => "${v.bgp_source_ip} -> ${v.peer_bgp_ip} (as ${v.peer_remote_asn})" }
+  }
 }

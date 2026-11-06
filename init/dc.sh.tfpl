@@ -1,0 +1,31 @@
+#!/bin/bash
+set -o xtrace
+
+# interface of the default route - names differ (ens5 on nitro, enX0 on xen)
+PRIMARY_IF=$(ip -o -4 route show to default | awk '{print $5}' | head -n 1)
+if [ -z "$PRIMARY_IF" ]; then
+  echo "no default route interface found" >&2
+  exit 1
+fi
+
+# dc cidr route in the kernel so BIRD picks it up and advertises it
+ip route replace ${dc_gw} dev $PRIMARY_IF scope link
+ip route replace ${dc_cidr} via ${dc_gw} dev $PRIMARY_IF onlink
+
+%{ for t_name, v in tunnels ~}
+ip link del dev xfrm${v.if_id} 2>/dev/null || true
+ip link add xfrm${v.if_id} type xfrm dev $PRIMARY_IF if_id ${v.if_id}
+ip link set xfrm${v.if_id} up
+ip addr add ${v.bgp_source_ip}/30 dev xfrm${v.if_id} 2>/dev/null || true
+%{ endfor ~}
+
+sysctl -w net.ipv4.ip_forward=1
+sysctl -w net.ipv4.fib_multipath_hash_policy=1
+
+mkdir -p /var/log/bird
+touch /var/log/bird/bird.log
+chown -R bird:bird /var/log/bird
+systemctl enable bird
+systemctl restart bird
+
+swanctl --load-all

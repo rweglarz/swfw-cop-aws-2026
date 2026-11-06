@@ -4,6 +4,7 @@ resource "aws_ec2_transit_gateway" "this" {
   description                     = var.name
   default_route_table_association = "disable"
   default_route_table_propagation = "disable"
+  amazon_side_asn                 = local.asn.tgw
 
   tags = {
     Name = var.name
