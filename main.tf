@@ -15,6 +15,12 @@ provider "aws" {
   profile = var.aws_profile
 }
 
+provider "aws" {
+  alias   = "region3"
+  region  = var.region3
+  profile = var.aws_profile
+}
+
 provider "scm" {
   auth_file = var.scm_auth_file != null ? pathexpand(var.scm_auth_file) : null
 }
@@ -53,6 +59,11 @@ data "aws_availability_zones" "region2" {
   state    = "available"
 }
 
+data "aws_availability_zones" "region3" {
+  provider = aws.region3
+  state    = "available"
+}
+
 resource "aws_key_pair" "region1" {
   provider   = aws.region1
   key_name   = var.name
@@ -61,6 +72,12 @@ resource "aws_key_pair" "region1" {
 
 resource "aws_key_pair" "region2" {
   provider   = aws.region2
+  key_name   = var.name
+  public_key = file("~/.ssh/id_rsa.pub")
+}
+
+resource "aws_key_pair" "region3" {
+  provider   = aws.region3
   key_name   = var.name
   public_key = file("~/.ssh/id_rsa.pub")
 }

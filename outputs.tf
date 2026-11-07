@@ -2,6 +2,7 @@ output "vms" {
   value = {
     "${var.region1}" = { for k, v in module.vms_region1 : k => v.id }
     "${var.region2}" = { for k, v in module.vms_region2 : k => v.id }
+    "${var.region3}" = { for k, v in module.vms_region3 : k => v.id }
   }
 }
 

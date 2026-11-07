@@ -34,6 +34,22 @@ resource "aws_vpc_endpoint" "ssm_region2" {
     Name = "${var.name}-${var.region2}-shared-${each.key}"
   }
 }
+
+resource "aws_vpc_endpoint" "ssm_region3" {
+  provider = aws.region3
+  for_each = toset(local.ssm_services)
+
+  vpc_id              = module.vpc_region3["shared"].vpc.id
+  service_name        = "com.amazonaws.${var.region3}.${each.key}"
+  vpc_endpoint_type   = "Interface"
+  private_dns_enabled = false
+  subnet_ids          = [module.vpc_region3["shared"].subnets["workload-a"].id]
+  security_group_ids  = [module.vpc_region3["shared"].security_group_ids.private]
+
+  tags = {
+    Name = "${var.name}-${var.region3}-shared-${each.key}"
+  }
+}
 #endregion
 
 
@@ -49,6 +65,11 @@ locals {
       region    = var.region2
       vpcs      = module.vpc_region2
       endpoints = aws_vpc_endpoint.ssm_region2
+    }
+    region3 = {
+      region    = var.region3
+      vpcs      = module.vpc_region3
+      endpoints = aws_vpc_endpoint.ssm_region3
     }
   }
   ssm_zones = merge([

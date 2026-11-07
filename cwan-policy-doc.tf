@@ -14,6 +14,11 @@ data "aws_networkmanager_core_network_policy_document" "this" {
       asn                = local.asn.cwan["region2"]
       inside_cidr_blocks = [cidrsubnet(var.cidr["cwan"], 8, 2)]
     }
+    edge_locations {
+      location           = var.region3
+      asn                = local.asn.cwan["region3"]
+      inside_cidr_blocks = [cidrsubnet(var.cidr["cwan"], 8, 3)]
+    }
   }
 
   segments {

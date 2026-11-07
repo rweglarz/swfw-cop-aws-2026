@@ -15,11 +15,16 @@ variable "region2" {
   default = "eu-west-2"
 }
 
+variable "region3" {
+  default = "eu-west-3"
+}
+
 variable "cidr" {
   default = {
     cwan    = "10.0.0.0/16"
     region1 = "10.1.0.0/16"
     region2 = "10.2.0.0/16"
+    region3 = "10.3.0.0/16"
     dc      = "10.9.0.0/16"
     tgw     = "10.55.0.0/16"
   }

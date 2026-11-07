@@ -2,6 +2,7 @@ locals {
   azs = {
     region1 = slice(data.aws_availability_zones.region1.names, 0, 2)
     region2 = slice(data.aws_availability_zones.region2.names, 0, 2)
+    region3 = slice(data.aws_availability_zones.region3.names, 0, 2)
   }
   vpcs = {
     region1 = {
@@ -30,6 +31,20 @@ locals {
       prod22 = {
         cidr_idx = 2
         segment  = "prod"
+      }
+    }
+    region3 = {
+      prod31 = {
+        cidr_idx = 1
+        segment  = "prod"
+      }
+      prod32 = {
+        cidr_idx = 2
+        segment  = "prod"
+      }
+      dev36 = {
+        cidr_idx = 6
+        segment  = "dev"
       }
     }
   }
@@ -82,6 +97,13 @@ locals {
         nfg      = "security"
       }
     }
+    region3 = {
+      shared = {
+        cidr_idx = 250
+        segment  = "shared"
+        vm       = null
+      }
+    }
   }
   # vm: "test" (default) - private test vm, "jumphost" - public ip, null - no vm
   cwan_vpcs = {
@@ -95,6 +117,12 @@ locals {
       for k, v in merge(
         local.vpcs.region2,
         { for k, v in local.infra_vpcs.region2 : k => v if contains(["mgmt", "shared"], k) },
+      ) : k => merge({ vm = "test" }, v)
+    }
+    region3 = {
+      for k, v in merge(
+        local.vpcs.region3,
+        { for k, v in local.infra_vpcs.region3 : k => v if contains(["mgmt", "shared"], k) },
       ) : k => merge({ vm = "test" }, v)
     }
   }
@@ -135,6 +163,7 @@ locals {
   regions = {
     region1 = var.region1
     region2 = var.region2
+    region3 = var.region3
   }
   # last two digits = second octet of the cidr,
   # prefix = role: 646xx aws (cloud wan, tgw)
@@ -144,6 +173,7 @@ locals {
     cwan = { # must be within cwan_asn_range
       region1 = 64601
       region2 = 64602
+      region3 = 64603
     }
     tgw = 64655
     conn_fw = {
