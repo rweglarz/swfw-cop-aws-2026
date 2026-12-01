@@ -7,3 +7,4 @@ terraform.tfvars
 **/p1
 **/.base.*
 **/.venv
+temp-import.tf
