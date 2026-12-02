@@ -140,7 +140,7 @@ data "aws_networkmanager_core_network_policy_document" "this" {
 
   segment_actions {
     action  = "send-to"
-    segment = "mgmt"
+    segment = "dev"
     via {
       network_function_groups = ["security"]
     }

@@ -32,7 +32,7 @@ resource "aws_route_table_association" "region1_mgmt" {
   provider = aws.region1
 
   subnet_id      = module.vpc_region1["mgmt"].subnets["workload-a"].id
-  route_table_id = module.vpc_region1["mgmt"].route_tables.dg_cwan_mgmt_igw
+  route_table_id = module.vpc_region1["mgmt"].route_tables.dg_igw_prv_cwan
 }
 
 
@@ -71,7 +71,7 @@ resource "aws_route_table_association" "region2_mgmt" {
   provider = aws.region2
 
   subnet_id      = module.vpc_region2["mgmt"].subnets["workload-a"].id
-  route_table_id = module.vpc_region2["mgmt"].route_tables.dg_cwan_mgmt_igw
+  route_table_id = module.vpc_region2["mgmt"].route_tables.dg_igw_prv_cwan
 }
 
 
