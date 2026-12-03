@@ -32,6 +32,10 @@ locals {
         cidr_idx = 2
         segment  = "prod"
       }
+      dev26 = {
+        cidr_idx = 6
+        segment  = "dev"
+      }
     }
     region3 = {
       prod31 = {
