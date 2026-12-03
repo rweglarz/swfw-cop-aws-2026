@@ -33,7 +33,7 @@ module "vpc_conn_region2" {
 
 #region firewalls
 module "conn_fw_region2" {
-  source    = "github.com/PaloAltoNetworks/terraform-aws-swfw-modules//modules/vmseries?ref=v2.2.7"
+  source    = "github.com/rweglarz/terraform-aws-swfw-modules//modules/vmseries?ref=fix-ec2-eip"
   providers = { aws = aws.region2 }
 
   for_each = local.conn_fws["region2"]

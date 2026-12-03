@@ -90,7 +90,7 @@ module "gwlb_region1" {
 
 #region firewalls
 module "fw_region1" {
-  source    = "github.com/PaloAltoNetworks/terraform-aws-swfw-modules//modules/vmseries?ref=v2.2.7"
+  source    = "github.com/rweglarz/terraform-aws-swfw-modules//modules/vmseries?ref=fix-ec2-eip"
   providers = { aws = aws.region1 }
 
   for_each = local.fws["region1"]
