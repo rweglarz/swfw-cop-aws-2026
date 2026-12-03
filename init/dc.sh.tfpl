@@ -8,10 +8,6 @@ if [ -z "$PRIMARY_IF" ]; then
   exit 1
 fi
 
-# dc cidr route in the kernel so BIRD picks it up and advertises it
-ip route replace ${dc_gw} dev $PRIMARY_IF scope link
-ip route replace ${dc_cidr} via ${dc_gw} dev $PRIMARY_IF onlink
-
 %{ for t_name, v in tunnels ~}
 ip link del dev xfrm${v.if_id} 2>/dev/null || true
 ip link add xfrm${v.if_id} type xfrm dev $PRIMARY_IF if_id ${v.if_id}

@@ -1,5 +1,6 @@
 define LOCAL_AS = ${local_asn};
-define DC_NETS = [ ${join(", ", [for c in dc_nets : "${c}+"])} ];
+# exact prefixes only - dhcp host routes (gateway, vpc resolver) are learned from the kernel and must not leak
+define DC_NETS = [ ${join(", ", dc_nets)} ];
 
 router id ${router_id};
 
@@ -8,6 +9,14 @@ debug protocols {events,states};
 
 protocol device {
   scan time 10;
+}
+
+# originated by bird itself
+protocol static dc_nets {
+  ipv4;
+%{ for c in dc_nets ~}
+  route ${c} via ${dc_gw};
+%{ endfor ~}
 }
 
 protocol direct {

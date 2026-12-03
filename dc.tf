@@ -111,6 +111,7 @@ data "cloudinit_config" "dc" {
             router_id = local.dc_ip
             local_asn = local.asn.dc
             dc_nets   = [local.dc_cidr]
+            dc_gw     = cidrhost(module.vpc_dc.subnets["dc-a"].cidr_block, 1)
             tunnels   = local.dc_tunnels
           })
         },
@@ -126,8 +127,6 @@ data "cloudinit_config" "dc" {
         {
           path = "/var/lib/cloud/scripts/per-boot/dc.sh"
           content = templatefile("${path.module}/init/dc.sh.tfpl", {
-            dc_cidr = local.dc_cidr
-            dc_gw   = cidrhost(module.vpc_dc.subnets["dc-a"].cidr_block, 1)
             tunnels = local.dc_tunnels
           })
           permissions = "0744"
