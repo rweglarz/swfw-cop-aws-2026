@@ -37,9 +37,10 @@ module "vpc_dc" {
 
   name = "${var.name}-dc"
 
-  cidr_block = local.dc_cidr
-  mgmt_ips   = [for e in var.mgmt_ips : e.cidr]
-  deploy_igw = true
+  cidr_block           = local.dc_cidr
+  mgmt_ips             = [for e in var.mgmt_ips : e.cidr]
+  deploy_igw           = true
+  enable_dns_hostnames = true
 
   subnets = {
     "dc-a" : { "idx" : 0, "zone" : local.azs["region1"][0], "subnet_mask_length" : 24 },
