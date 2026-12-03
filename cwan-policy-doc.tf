@@ -117,7 +117,6 @@ data "aws_networkmanager_core_network_policy_document" "this" {
     when_sent_to {
       segments = [
         "dev",
-        "mgmt",
         "other",
         "prod",
       ]
@@ -125,6 +124,17 @@ data "aws_networkmanager_core_network_policy_document" "this" {
     via {
       network_function_groups = ["security"]
     }
+  }
+
+  segment_actions {
+    action  = "share"
+    mode    = "attachment-route"
+    segment = "mgmt"
+    share_with = [
+      "dev",
+      "prod",
+      "connectivity",
+    ]
   }
 
   segment_actions {
