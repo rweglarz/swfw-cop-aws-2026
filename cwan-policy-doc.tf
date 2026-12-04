@@ -130,6 +130,7 @@ data "aws_networkmanager_core_network_policy_document" "this" {
     segment = "connectivity"
     share_with = [
       "prod",
+      "mgmt",
       "dev",
     ]
   }
@@ -141,7 +142,6 @@ data "aws_networkmanager_core_network_policy_document" "this" {
     share_with = [
       "dev",
       "prod",
-      "connectivity",
     ]
   }
 
