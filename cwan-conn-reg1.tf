@@ -49,7 +49,10 @@ module "conn_fw_region1" {
     for k, v in merge(
       var.bootstrap_options["common"],
       var.bootstrap_options["conn"],
-      { dgname = scm_folder.conn_fw["region1-${each.key}"].name },
+      {
+        dgname   = scm_folder.conn_fw["region1-${each.key}"].name
+        hostname = "${var.region1}-conn-${each.key}"
+      },
     ) : "${k}=${v}"
   ])
 

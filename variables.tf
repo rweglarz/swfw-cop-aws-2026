@@ -54,12 +54,12 @@ variable "fw_instance_type" {
 }
 
 variable "bootstrap_options" {
-  description = "VM-Series user-data bootstrap options, no dgname as this gets created via tf"
+  description = "VM-Series user-data bootstrap options, no dgname and hostname as this gets created/populated via tf"
   type        = map(map(string))
   # default = {
   #   common = {
   #     type                        = "dhcp-client"
-  #     dhcp-accept-server-hostname = "yes"
+  #     dhcp-accept-server-hostname = "no"
   #     panorama-server             = "cloud"
 
   #     authcodes                             = "Dxxxxxxx"

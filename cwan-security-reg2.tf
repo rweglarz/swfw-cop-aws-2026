@@ -106,7 +106,10 @@ module "fw_region2" {
     for k, v in merge(
       var.bootstrap_options["common"],
       var.bootstrap_options["gwlb"],
-      { dgname = scm_folder.region2_gwlb.name },
+      {
+        dgname   = scm_folder.region2_gwlb.name
+        hostname = "${var.region2}-${each.key}"
+      },
     ) : "${k}=${v}"
   ])
 
