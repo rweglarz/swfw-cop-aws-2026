@@ -49,8 +49,9 @@ output "conn_fws" {
 
 output "dc" {
   value = {
-    public_ip  = aws_eip.dc.public_ip
-    private_ip = local.dc_ip
-    tunnels    = { for k, v in local.dc_tunnels : k => "${v.bgp_source_ip} -> ${v.peer_bgp_ip} (as ${v.peer_remote_asn})" }
+    fw_public_ip  = aws_eip.dc.public_ip
+    fw_private_ip = local.dc_fw_ip
+    h_private_ip  = local.dc_h_ip
+    tunnels       = { for k, v in local.dc_tunnels : k => "${v.bgp_source_ip} -> ${v.peer_bgp_ip} (as ${v.peer_remote_asn})" }
   }
 }

@@ -1,5 +1,5 @@
 # private zone <hostname>.<name>.internal - vms and firewall mgmt interfaces
-# hostname is the instance Name tag without the "<name>-" prefix, e.g. eu-west-1-prod11, eu-west-1-conn-fw1, tgw-app1-a, dc
+# hostname is the instance Name tag without the "<name>-" prefix, e.g. eu-west-1-prod11, eu-west-1-conn-fw1, tgw-app1-a, dc-fw
 
 locals {
   dns_vpcs = merge(
@@ -24,7 +24,10 @@ locals {
     { for k, v in module.fw_region2 : "${var.region2}-${k}" => v.interfaces["mgmt"].private_ip },
     { for k, v in module.conn_fw_region1 : "${var.region1}-conn-${k}" => v.interfaces["mgmt"].private_ip },
     { for k, v in module.conn_fw_region2 : "${var.region2}-conn-${k}" => v.interfaces["mgmt"].private_ip },
-    { dc = local.dc_ip },
+    {
+      "dc-fw" = local.dc_fw_ip
+      "dc-h"  = local.dc_h_ip
+    },
   )
 }
 

@@ -1,6 +1,7 @@
 locals {
-  dc_cidr = var.cidr["dc"]
-  dc_ip   = cidrhost(module.vpc_dc.subnets["dc-a"].cidr_block, 10)
+  dc_cidr  = var.cidr["dc"]
+  dc_fw_ip = cidrhost(module.vpc_dc.subnets["fw-a"].cidr_block, 10)
+  dc_h_ip  = cidrhost(module.vpc_dc.subnets["workload-a"].cidr_block, 10)
 
   dc_vpn_peers = merge(
     { for k, v in local.conn_fws.region1 : "region1-conn-${k}" => merge(v, {
@@ -43,16 +44,42 @@ module "vpc_dc" {
   enable_dns_hostnames = true
 
   subnets = {
-    "dc-a" : { "idx" : 0, "zone" : local.azs["region1"][0], "subnet_mask_length" : 24 },
+    "fw-a" : { "idx" : 0, "zone" : local.azs["region1"][0], "subnet_mask_length" : 24 },
+    "workload-a" : { "idx" : 1, "zone" : local.azs["region1"][0], "subnet_mask_length" : 24 },
   }
 }
 
-resource "aws_route_table_association" "dc" {
+resource "aws_route_table_association" "dc_fw" {
   provider = aws.region1
-  for_each = module.vpc_dc.subnets
 
-  subnet_id      = each.value.id
+  subnet_id      = module.vpc_dc.subnets["fw-a"].id
   route_table_id = module.vpc_dc.route_tables.dg_igw
+}
+
+# workload (dc-h): everything via dc-fw, internet is nat'ed on dc-fw
+resource "aws_route_table" "dc_h" {
+  provider = aws.region1
+
+  vpc_id = module.vpc_dc.vpc.id
+
+  tags = {
+    Name = "${var.name}-dc-h"
+  }
+}
+
+resource "aws_route" "dc_h_dg" {
+  provider = aws.region1
+
+  route_table_id         = aws_route_table.dc_h.id
+  destination_cidr_block = "0.0.0.0/0"
+  network_interface_id   = module.dc_fw.network_interface_id
+}
+
+resource "aws_route_table_association" "dc_h" {
+  provider = aws.region1
+
+  subnet_id      = module.vpc_dc.subnets["workload-a"].id
+  route_table_id = aws_route_table.dc_h.id
 }
 
 resource "aws_security_group" "dc_vpn" {
@@ -92,11 +119,11 @@ resource "aws_eip_association" "dc" {
   provider = aws.region1
 
   allocation_id = aws_eip.dc.id
-  instance_id   = module.dc.id
+  instance_id   = module.dc_fw.id
 }
 
 
-data "cloudinit_config" "dc" {
+data "cloudinit_config" "dc_fw" {
   gzip          = false
   base64_encode = false
 
@@ -108,20 +135,26 @@ data "cloudinit_config" "dc" {
         {
           path = "/etc/bird/bird.conf"
           content = templatefile("${path.module}/init/dc_bird.conf.tfpl", {
-            router_id = local.dc_ip
+            router_id = local.dc_fw_ip
             local_asn = local.asn.dc
             dc_nets   = [local.dc_cidr]
-            dc_gw     = cidrhost(module.vpc_dc.subnets["dc-a"].cidr_block, 1)
+            dc_gw     = cidrhost(module.vpc_dc.subnets["fw-a"].cidr_block, 1)
             tunnels   = local.dc_tunnels
           })
         },
         {
           path = "/etc/swanctl/swanctl.conf"
           content = templatefile("${path.module}/init/swanctl.conf.tfpl", {
-            local_ip = local.dc_ip
+            local_ip = local.dc_fw_ip
             local_id = aws_eip.dc.public_ip
             vpn_psk  = random_id.vpn_psk.hex
             tunnels  = local.dc_tunnels
+          })
+        },
+        {
+          path = "/etc/nftables.conf"
+          content = templatefile("${path.module}/init/dc_nftables.conf.tfpl", {
+            workload_cidr = module.vpc_dc.subnets["workload-a"].cidr_block
           })
         },
         {
@@ -136,6 +169,7 @@ data "cloudinit_config" "dc" {
         "bird2",
         "fping",
         "net-tools",
+        "nftables",
         "strongswan-charon",
         "strongswan-swanctl",
         "tcpdump",
@@ -144,15 +178,15 @@ data "cloudinit_config" "dc" {
   }
 }
 
-module "dc" {
+module "dc_fw" {
   source    = "github.com/rweglarz/c-aws//modules/linux?ref=v1.3.2"
   providers = { aws = aws.region1 }
 
-  name = "${var.name}-dc"
+  name = "${var.name}-dc-fw"
 
-  subnet_id  = module.vpc_dc.subnets["dc-a"].id
-  private_ip = local.dc_ip
-  user_data  = data.cloudinit_config.dc.rendered
+  subnet_id  = module.vpc_dc.subnets["fw-a"].id
+  private_ip = local.dc_fw_ip
+  user_data  = data.cloudinit_config.dc_fw.rendered
 
   associate_public_ip = false
   source_dest_check   = false
@@ -162,7 +196,28 @@ module "dc" {
 
   vpc_security_group_ids = [
     module.vpc_dc.security_group_ids.public_mgmt,
+    module.vpc_dc.security_group_ids.private,
     module.vpc_dc.security_group_ids.outbound,
     aws_security_group.dc_vpn.id,
+  ]
+}
+
+module "dc_h" {
+  source    = "github.com/rweglarz/c-aws//modules/linux?ref=v1.3.2"
+  providers = { aws = aws.region1 }
+
+  name = "${var.name}-dc-h"
+
+  subnet_id  = module.vpc_dc.subnets["workload-a"].id
+  private_ip = local.dc_h_ip
+
+  associate_public_ip = false
+
+  key_name             = aws_key_pair.region1.key_name
+  iam_instance_profile = aws_iam_instance_profile.ssm.name
+
+  vpc_security_group_ids = [
+    module.vpc_dc.security_group_ids.private,
+    module.vpc_dc.security_group_ids.outbound,
   ]
 }

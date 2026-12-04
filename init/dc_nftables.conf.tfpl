@@ -1,0 +1,15 @@
+#!/usr/sbin/nft -f
+
+# own table only - recreate it on every load, leave the rest of the ruleset alone
+table ip dc_nat
+delete table ip dc_nat
+
+table ip dc_nat {
+  chain postrouting {
+    type nat hook postrouting priority srcnat; policy accept;
+
+    # outbound internet for the workload subnet - masquerade behind own ip (1:1 nat'ed to the eip by aws)
+    # private destinations (dc, cloud over the tunnels) keep the original source
+    ip saddr ${workload_cidr} ip daddr != 10.0.0.0/8 masquerade
+  }
+}
