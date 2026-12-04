@@ -116,14 +116,22 @@ data "aws_networkmanager_core_network_policy_document" "this" {
     mode    = "single-hop"
     when_sent_to {
       segments = [
-        "dev",
         "other",
-        "prod",
       ]
     }
     via {
       network_function_groups = ["security"]
     }
+  }
+
+  segment_actions {
+    action  = "share"
+    mode    = "attachment-route"
+    segment = "connectivity"
+    share_with = [
+      "prod",
+      "dev",
+    ]
   }
 
   segment_actions {
