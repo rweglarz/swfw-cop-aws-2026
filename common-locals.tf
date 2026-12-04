@@ -28,10 +28,6 @@ locals {
         cidr_idx = 1
         segment  = "prod"
       }
-      prod22 = {
-        cidr_idx = 2
-        segment  = "prod"
-      }
       dev26 = {
         cidr_idx = 6
         segment  = "dev"
@@ -45,10 +41,6 @@ locals {
       prod32 = {
         cidr_idx = 2
         segment  = "prod"
-      }
-      dev36 = {
-        cidr_idx = 6
-        segment  = "dev"
       }
     }
   }
