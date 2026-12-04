@@ -13,6 +13,10 @@ module "vms_tgw" {
 
   subnet_id  = module.vpc_tgw[each.value.vpc].subnets[each.value.subnet].id
   private_ip = cidrhost(module.vpc_tgw[each.value.vpc].subnets[each.value.subnet].cidr_block, 5)
+  user_data = "#cloud-config\n${jsonencode({
+    hostname         = "tgw-${each.key}"
+    manage_etc_hosts = true
+  })}"
 
   associate_public_ip = false
 

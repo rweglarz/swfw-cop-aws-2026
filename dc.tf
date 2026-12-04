@@ -131,6 +131,8 @@ data "cloudinit_config" "dc_fw" {
     filename     = "init.cfg"
     content_type = "text/cloud-config"
     content = jsonencode({
+      hostname         = "dc-fw"
+      manage_etc_hosts = true
       write_files = [
         {
           path = "/etc/bird/bird.conf"
@@ -210,6 +212,10 @@ module "dc_h" {
 
   subnet_id  = module.vpc_dc.subnets["workload-a"].id
   private_ip = local.dc_h_ip
+  user_data = "#cloud-config\n${jsonencode({
+    hostname         = "dc-h"
+    manage_etc_hosts = true
+  })}"
 
   associate_public_ip = false
 

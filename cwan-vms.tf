@@ -10,6 +10,10 @@ module "vms_region1" {
 
   subnet_id  = module.vpc_region1[each.key].subnets["workload-a"].id
   private_ip = cidrhost(module.vpc_region1[each.key].subnets["workload-a"].cidr_block, 5)
+  user_data = "#cloud-config\n${jsonencode({
+    hostname         = "${var.region1}-${each.key}"
+    manage_etc_hosts = true
+  })}"
 
   associate_public_ip = each.value == "jumphost"
 
@@ -37,6 +41,10 @@ module "vms_region2" {
 
   subnet_id  = module.vpc_region2[each.key].subnets["workload-a"].id
   private_ip = cidrhost(module.vpc_region2[each.key].subnets["workload-a"].cidr_block, 5)
+  user_data = "#cloud-config\n${jsonencode({
+    hostname         = "${var.region2}-${each.key}"
+    manage_etc_hosts = true
+  })}"
 
   associate_public_ip = each.value == "jumphost"
 
@@ -64,6 +72,10 @@ module "vms_region3" {
 
   subnet_id  = module.vpc_region3[each.key].subnets["workload-a"].id
   private_ip = cidrhost(module.vpc_region3[each.key].subnets["workload-a"].cidr_block, 5)
+  user_data = "#cloud-config\n${jsonencode({
+    hostname         = "${var.region3}-${each.key}"
+    manage_etc_hosts = true
+  })}"
 
   associate_public_ip = each.value == "jumphost"
 
