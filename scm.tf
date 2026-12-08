@@ -64,6 +64,30 @@ resource "scm_address_group" "lab" {
   static      = [for k, v in scm_address.inbound : v.name if startswith(k, "lab-")]
 }
 
+locals {
+  web_scm_addresses = merge(
+    { for k in keys(local.web_azs) : "web-alb-${k}" => { cidr = module.vpc_web.subnets["alb-${k}"].cidr_block, group = "alb" } },
+    { for k in keys(local.web_azs) : "web-backend-${k}" => { cidr = module.vpc_web.subnets["backend-${k}"].cidr_block, group = "backend" } },
+  )
+}
+
+resource "scm_address" "web" {
+  for_each = local.web_scm_addresses
+
+  folder      = scm_folder.this.name
+  name        = each.key
+  ip_netmask  = each.value.cidr
+  description = "${var.region1} web vpc ${each.value.group} subnet"
+}
+
+resource "scm_address_group" "web" {
+  for_each = toset(["alb", "backend"])
+
+  folder      = scm_folder.this.name
+  name        = "web-${each.key}"
+  description = "${var.region1} web vpc ${each.key} subnets"
+  static      = [for k, v in scm_address.web : v.name if local.web_scm_addresses[k].group == each.key]
+}
 
 #region rules
 resource "scm_security_rule" "rfc1918" {
@@ -127,6 +151,27 @@ resource "scm_security_rule" "inbound" {
   application = ["any"]
   category    = ["any"]
   service     = ["any"]
+
+  log_end = true
+}
+
+resource "scm_security_rule" "web_alb_backend" {
+  folder = scm_folder.this.name
+
+  name   = "web alb to backend"
+  action = "allow"
+
+  relative_position = "after"
+  target_rule       = scm_security_rule.inbound.id
+
+  from        = ["any"]
+  to          = ["any"]
+  source      = [scm_address_group.web["alb"].name]
+  destination = [scm_address_group.web["backend"].name]
+  source_user = ["any"]
+  application = ["any"]
+  category    = ["any"]
+  service     = ["service-https"]
 
   log_end = true
 }
