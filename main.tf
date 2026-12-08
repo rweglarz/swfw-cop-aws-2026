@@ -40,6 +40,14 @@ terraform {
       source  = "hashicorp/random"
       version = "~>3.6"
     }
+    local = {
+      source  = "hashicorp/local"
+      version = "~>2.5"
+    }
+    tls = {
+      source  = "hashicorp/tls"
+      version = "~>4.0"
+    }
     scm = {
       source  = "PaloAltoNetworks/scm"
       version = "~>1.0"

@@ -44,6 +44,12 @@ locals {
       }
     }
   }
+  # this is a bit special vpc, still connected to cloud wan but has very different architecture
+  # deployed in region 1
+  web_vpc = {
+    cidr_idx = 8
+    segment  = "dev"
+  }
   infra_vpcs = {
     region1 = {
       shared = {

@@ -55,3 +55,14 @@ output "dc" {
     tunnels       = { for k, v in local.dc_tunnels : k => "${v.bgp_source_ip} -> ${v.peer_bgp_ip} (as ${v.peer_remote_asn})" }
   }
 }
+
+output "web" {
+  value = {
+    url   = "https://${aws_lb.web.dns_name}/"
+    test  = "curl --cacert certs/ca.crt https://${aws_lb.web.dns_name}/"
+    vms   = { for k, v in module.vms_web : k => v.id }
+    gwlbe = { for k, v in aws_vpc_endpoint.web_gwlbe : k => v.id }
+    # certs/alb.enc.key, certs/backend.enc.key
+    key_passphrase = random_string.web_key_passphrase.result
+  }
+}

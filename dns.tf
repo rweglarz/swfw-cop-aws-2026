@@ -7,6 +7,7 @@ locals {
     { for k, v in module.vpc_region2 : "region2-${k}" => { id = v.vpc.id, region = var.region2 } },
     { for k, v in module.vpc_region3 : "region3-${k}" => { id = v.vpc.id, region = var.region3 } },
     { for k, v in module.vpc_tgw : "tgw-${k}" => { id = v.vpc.id, region = var.region1 } },
+    { "region1-web" = { id = module.vpc_web.vpc.id, region = var.region1 } },
     {
       "region1-fw"   = { id = module.vpc_fw_region1.vpc.id, region = var.region1 }
       "region2-fw"   = { id = module.vpc_fw_region2.vpc.id, region = var.region2 }
@@ -20,6 +21,7 @@ locals {
     { for k, v in module.vms_region2 : "${var.region2}-${k}" => v.private_ip },
     { for k, v in module.vms_region3 : "${var.region3}-${k}" => v.private_ip },
     { for k, v in module.vms_tgw : "tgw-${k}" => v.private_ip },
+    { for k, v in module.vms_web : "${var.region1}-web-${k}" => v.private_ip },
     { for k, v in module.fw_region1 : "${var.region1}-${k}" => v.interfaces["mgmt"].private_ip },
     { for k, v in module.fw_region2 : "${var.region2}-${k}" => v.interfaces["mgmt"].private_ip },
     { for k, v in module.conn_fw_region1 : "${var.region1}-conn-${k}" => v.interfaces["mgmt"].private_ip },

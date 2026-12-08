@@ -58,17 +58,17 @@ locals {
   ssm_regions = {
     region1 = {
       region    = var.region1
-      vpcs      = module.vpc_region1
+      vpcs      = concat([for v in module.vpc_region1 : v.vpc.id], [module.vpc_web.vpc.id])
       endpoints = aws_vpc_endpoint.ssm_region1
     }
     region2 = {
       region    = var.region2
-      vpcs      = module.vpc_region2
+      vpcs      = concat([for v in module.vpc_region2 : v.vpc.id])
       endpoints = aws_vpc_endpoint.ssm_region2
     }
     region3 = {
       region    = var.region3
-      vpcs      = module.vpc_region3
+      vpcs      = concat([for v in module.vpc_region3 : v.vpc.id])
       endpoints = aws_vpc_endpoint.ssm_region3
     }
   }
@@ -88,7 +88,7 @@ resource "aws_route53_zone" "ssm" {
   dynamic "vpc" {
     for_each = local.ssm_regions[each.value.region_key].vpcs
     content {
-      vpc_id     = vpc.value.vpc.id
+      vpc_id     = vpc.value
       vpc_region = each.value.region
     }
   }
