@@ -10,7 +10,22 @@ locals {
     rfc1918-172 = "172.16.0.0/12"
     rfc1918-192 = "192.168.0.0/16"
   }
+  scm_inbound_addresses = merge(
+    {
+      for e in var.mgmt_ips : "mgmt-${replace(e.cidr, "/", "_")}" => {
+        ip_netmask  = e.cidr
+        description = e.description
+      }
+    },
+    {
+      for k, v in local.web_alb_lab_ips : "lab-${k}" => {
+        ip_netmask  = "${v}/32"
+        description = k
+      }
+    },
+  )
 }
+
 
 resource "scm_address" "rfc1918" {
   for_each = local.rfc1918
@@ -26,6 +41,31 @@ resource "scm_address_group" "rfc1918" {
   static = [for k, v in scm_address.rfc1918 : v.name]
 }
 
+resource "scm_address" "inbound" {
+  for_each = local.scm_inbound_addresses
+
+  folder      = scm_folder.this.name
+  name        = each.key
+  ip_netmask  = each.value.ip_netmask
+  description = each.value.description
+}
+
+resource "scm_address_group" "mgmt" {
+  folder      = scm_folder.this.name
+  name        = "mgmt"
+  description = "mgmt ips"
+  static      = [for k, v in scm_address.inbound : v.name if startswith(k, "mgmt-")]
+}
+
+resource "scm_address_group" "lab" {
+  folder      = scm_folder.this.name
+  name        = "lab"
+  description = "lab egress ips (natgw, firewall public interfaces, jumphosts)"
+  static      = [for k, v in scm_address.inbound : v.name if startswith(k, "lab-")]
+}
+
+
+#region rules
 resource "scm_security_rule" "rfc1918" {
   folder = scm_folder.this.name
 
@@ -67,6 +107,30 @@ resource "scm_security_rule" "outgoing" {
   log_end = true
 }
 
+resource "scm_security_rule" "inbound" {
+  folder = scm_folder.this.name
+
+  name   = "inbound from mgmt lab"
+  action = "allow"
+
+  relative_position = "before"
+  target_rule       = scm_security_rule.rfc1918.id
+
+  from = ["any"]
+  to   = ["any"]
+  source = [
+    scm_address_group.mgmt.name,
+    scm_address_group.lab.name,
+  ]
+  destination = ["any"]
+  source_user = ["any"]
+  application = ["any"]
+  category    = ["any"]
+  service     = ["any"]
+
+  log_end = true
+}
+
 resource "scm_security_rule" "cleanup_deny_bottom" {
   folder = scm_folder.this.name
 
@@ -86,3 +150,4 @@ resource "scm_security_rule" "cleanup_deny_bottom" {
 
   log_end = true
 }
+#region
