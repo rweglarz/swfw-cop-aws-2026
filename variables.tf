@@ -85,3 +85,8 @@ variable "scm_parent_folder" {
   description = "parent folder for the folders deployed here, must exist"
   default     = "ngfw-shared"
 }
+
+variable "ssh_key_file" {
+  description = "path to public key for ssh, uploaded to aws"
+  default     = "~/.ssh/id_rsa.pub"
+}

@@ -75,18 +75,18 @@ data "aws_availability_zones" "region3" {
 resource "aws_key_pair" "region1" {
   provider   = aws.region1
   key_name   = var.name
-  public_key = file("~/.ssh/id_rsa.pub")
+  public_key = file(pathexpand(var.ssh_key_file))
 }
 
 resource "aws_key_pair" "region2" {
   provider   = aws.region2
   key_name   = var.name
-  public_key = file("~/.ssh/id_rsa.pub")
+  public_key = file(pathexpand(var.ssh_key_file))
 }
 
 resource "aws_key_pair" "region3" {
   provider   = aws.region3
   key_name   = var.name
-  public_key = file("~/.ssh/id_rsa.pub")
+  public_key = file(pathexpand(var.ssh_key_file))
 }
 
